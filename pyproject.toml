@@ -27,3 +27,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+# pytest's usual capture swaps the standard file handles between tests. On Windows, tkinter remembers the old ones,
+# and the next window can then fail to read its own files. Capturing only sys.stdout and sys.stderr avoids that.
+addopts = "--capture=sys"
