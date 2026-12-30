@@ -136,6 +136,10 @@ class Panel:
             self._screen(20, 20, 780)
             self._side(820, 20, 340, 600)
             self._scene_buttons(20, 556)
+        if self.question and self.question["shown"] is None:
+            self.root.update_idletasks()  # a slow computer can take a second to draw; that second must not count
+            if self.question:
+                self.question["shown"] = time.monotonic()
 
     def _screen(self, x, y, wide) -> None:
         z = wide / SCREEN[0]
@@ -240,7 +244,7 @@ class Panel:
                 break
             low = self.text(x + 16, low + 6, self.cut(row, 15, w - 32), 15, INK)
         q["high"] = low - y + 76
-        ready = time.monotonic() - q["shown"] > WAIT_BEFORE_YES
+        ready = q["shown"] is not None and time.monotonic() - q["shown"] > WAIT_BEFORE_YES
         half = (w - 42) / 2
         pressed = q.get("pressed")
         yes, no = ("했어요, 계속", "그만두기") if card.hand else ("하게 두기", "하지 않기")
@@ -288,7 +292,7 @@ class Panel:
         elif kind == "bait":
             self.bait = f["text"]
         elif kind == "question":
-            self.question = {**f, "shown": time.monotonic()}
+            self.question = {**f, "shown": None}  # the clock starts when it is really on the screen, see draw()
         elif kind == "question over":
             self.question = None
         elif kind == "answered" and self.steps:
@@ -310,7 +314,7 @@ class Panel:
         q = self.question
         if self.auto is None or not q:
             return
-        age = time.monotonic() - q["shown"]
+        age = time.monotonic() - (q["shown"] or time.monotonic())
         if age > self.read_time:
             q["pressed"] = self.auto[0] if self.auto else "no"
         if age > self.read_time + 0.25:
@@ -336,8 +340,8 @@ def show_demo(scenes: list[str], tall: bool = False, scale: float = 1.0, answers
     """Plays the scenes one after another. With `hold`, moves on by itself and closes at the end."""
     try:
         panel = Panel(tall, scale, SimDesk(SCENES[scenes[0]]()), answers, read_time)
-    except tk.TclError:
-        print("창을 띄울 화면이 없어요. --window 없이 해 주세요.")
+    except tk.TclError as e:
+        print(f"창을 띄우지 못했어요. --window 없이 해 주세요. (Tk: {str(e).strip()[:400]})")
         return 2
     todo = list(scenes)
     panel.next_scene = None
