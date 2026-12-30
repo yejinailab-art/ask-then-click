@@ -332,6 +332,8 @@ class Panel:
     def close(self) -> None:
         self.stop.press("창을 닫았어요")
         self.closed = True
+        for job in self.root.tk.splitlist(self.root.tk.call("after", "info")):
+            self.root.after_cancel(job)
         self.root.destroy()
 
 
