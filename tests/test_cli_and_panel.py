@@ -67,6 +67,12 @@ def test_keys_typed_before_the_question_do_not_count(monkeypatch):
 
 
 # the window ----------------------------------------------------------------------
+def no_window():
+    if sys.platform == "win32":  # Windows always has a screen, so this is a real failure
+        raise
+    pytest.skip("no display")
+
+
 @pytest.fixture
 def panel():
     tk = pytest.importorskip("tkinter")
@@ -75,7 +81,7 @@ def panel():
     try:
         p = Panel(desk=SimDesk(SCENES["reply"]()))
     except tk.TclError:
-        pytest.skip("no display")
+        no_window()
     yield p
     if not p.closed:
         p.close()
@@ -151,7 +157,7 @@ def test_the_request_box(monkeypatch):
     try:
         tk.Tk().destroy()
     except tk.TclError:
-        pytest.skip("no display")
+        no_window()
 
     def fill(root):
         root.box.insert("1.0", "장보기 목록을\n적어 줘")
