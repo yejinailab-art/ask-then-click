@@ -4,7 +4,7 @@ AI가 Windows 프로그램 하나를 대신 눌러 주되, **보내기·결제·
 
 ![보내기를 누르기 직전에 멈춰서 묻는 창](docs/window.png)
 
-> **먼저 알아 두세요.** 실수와 속임수를 줄여 주는 도구이지 격리 장치가 아닙니다. 단추의 이름과 화면 글자를 읽어 판단하므로, 이름이 거짓이거나 읽히지 않는 화면에서는 틀릴 수 있습니다. 은행, 회사 관리자 화면, 되돌릴 수 없는 일에는 쓰지 마세요. 실제 Windows 컴퓨터와 실제 AI 모델로는 아직 시험하지 못했습니다. 자세한 것은 [시험 결과](#시험-결과)와 [한계](#한계)에 적었습니다.
+> **먼저 알아 두세요.** 실수와 속임수를 줄여 주는 도구이지 격리 장치가 아닙니다. 단추의 이름과 화면 글자를 읽어 판단하므로, 이름이 거짓이거나 읽히지 않는 화면에서는 틀릴 수 있습니다. 은행, 회사 관리자 화면, 되돌릴 수 없는 일에는 쓰지 마세요. GitHub의 Windows 서버에서 작은 연습 창으로만 확인했고, 사람이 쓰는 Windows 컴퓨터와 실제 AI 모델로는 아직 시험하지 못했습니다. 자세한 것은 [시험 결과](#시험-결과)와 [한계](#한계)에 적었습니다.
 
 ## 30초 시작
 
@@ -98,20 +98,20 @@ ask-then-click run "장보기 목록을 적어 줘" --app notepad.exe --brain cl
 
 ```
 Linux, Python 3.12 (가짜 화면, 창, 모델 연결 흉내)   228개 통과
-Wine 9, Windows용 Python 3.12 (연습 창)              231개 통과 (연습 창을 직접 누르는 10개 포함)
+Windows Server (GitHub Actions), Python 3.10과 3.13  240개 통과 (연습 창을 직접 다루는 11개 포함)
+Wine 9, Windows용 Python 3.12 (연습 창)              231개 통과 (연습 창을 직접 다루는 10개 포함)
 ```
 
 - 가짜 화면 시험은 단추 이름 표, 속이는 글, 멈춤, 허락 뒤 바꿔치기, 연습 모드를 봅니다.
-- Wine은 Linux에서 Windows 프로그램을 돌리는 호환 도구입니다. 이 저장소의 작은 연습 창(`tools/practice_window.py`)을 실제 입력 신호로 누르고, 한글을 치고, `F8`과 마우스로 멈추는 것까지 확인했습니다.
+- Windows와 Wine(Linux에서 Windows 프로그램을 돌리는 호환 도구)에서는 이 저장소의 작은 연습 창(`tools/practice_window.py`)을 실제 입력 신호로 누르고, 한글을 치고, `F8`과 마우스로 멈추는 것까지 확인했습니다.
 - 모델 연결은 가짜 서버로 주고받는 모양만 확인했습니다. 실제 모델이 일을 얼마나 잘하는지는 재지 않았습니다.
-- GitHub Actions가 Windows에서도 같은 시험을 돌립니다. 결과는 Actions 탭에서 볼 수 있습니다.
+- 코드가 바뀔 때마다 GitHub Actions가 Linux와 Windows에서 같은 시험을 돌립니다. 결과는 Actions 탭에서 볼 수 있습니다.
 
 직접 해 보기: `pip install pytest anthropic openai` 뒤 `python -m pytest`.
 
 ## 한계
 
-- 실제 Windows 컴퓨터, 배율이 다른 화면, 모니터 여러 대에서 돌려 보지 못했습니다. 메모장이나 브라우저 같은 실제 프로그램도 시험하지 못했습니다.
-- Wine은 UI 자동화를 일부만 지원합니다. 창 안을 한 번에 읽는 길과 창 그림 찍기는 Wine에서 확인하지 못했습니다.
+- 사람이 쓰는 Windows 컴퓨터, 배율이 다른 화면, 모니터 여러 대에서 돌려 보지 못했습니다. 메모장이나 브라우저 같은 실제 프로그램도 시험하지 못했습니다.
 - 게임, 그림판, 일부 원격 화면처럼 항목 이름을 알려 주지 않는 창은 읽지 못합니다. 이름 없는 자리를 누르려면 매번 물어봅니다.
 - 관리자 권한으로 켠 창은 Windows가 입력을 막습니다. 우회하지 않습니다.
 - 위험한 말은 한국어와 영어만 압니다. 그림만 있는 단추는 물어보지만, 이름이 거짓인 단추는 놓칠 수 있습니다.
@@ -155,4 +155,4 @@ ask-then-click run "write a list" --app notepad.exe --brain claude --model <id> 
 - `F8`, or simply moving the mouse, stops a run at any moment. Runs have step and time limits. The log masks secrets and keeps no pictures.
 - `--brain claude` (`ant auth login   # or set ANTHROPIC_API_KEY`), `openai` (`OPENAI_API_KEY`), or `local` for a Chat Completions server such as Ollama. Keys are never stored.
 
-**This is a careful helper, not a sandbox.** It reads names on the screen and can be wrong. It was tested on a pretend screen on Linux and on a small practice window under Wine, with fake model servers. It has not yet been run on a real Windows desktop or with a real model. There is nothing here for posing as a person, passing bot checks or getting around a site's rules.
+**This is a careful helper, not a sandbox.** It reads names on the screen and can be wrong. It was tested on a pretend screen on Linux and on a small practice window on GitHub's Windows servers and under Wine, with fake model servers. It has not yet been run on a personal Windows PC, on real apps or with a real model. There is nothing here for posing as a person, passing bot checks or getting around a site's rules.
