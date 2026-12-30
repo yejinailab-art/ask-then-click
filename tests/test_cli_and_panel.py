@@ -96,12 +96,29 @@ def test_the_approve_button_sleeps_at_first_and_needs_a_real_press(panel):
     got = []
     worker = threading.Thread(target=lambda: got.append(WindowPerson(panel).decide(CARD, panel.stop, 5)))
     worker.start()
-    turn(panel, 0.2)
-    buttons = [a for _, a in panel.hot]
-    assert len(buttons) == 8  # stop, six scenes and "no": "yes" is not there yet
+    draw = panel.draw
+
+    def slow_draw():  # as on a slow computer: the question takes longer to appear than the button sleeps
+        fresh = panel.question and panel.question["shown"] is None
+        draw()
+        if fresh:
+            assert len(panel.hot) == 8  # stop, six scenes and "no": "yes" is not there yet
+            seen.append(True)
+
+    seen = []
+    panel.draw = slow_draw
+    while not panel.question:
+        time.sleep(0.01)
+        while not panel.events.empty():
+            panel._take(*panel.events.get())
+    time.sleep(1.0)
+    panel.draw()
+    panel.root.update()
+    assert seen and len(panel.hot) == 8
+    panel.draw = draw
     for key in ("<Return>", "<space>", "y"):
         panel.root.event_generate(key if key.startswith("<") else f"<Key-{key}>")
-    turn(panel, 0.8)
+    turn(panel, 1.2)
     assert not got and len(panel.hot) == 9
     x1, y1, x2, y2 = panel.hot[1][0]  # drawn after "stop" and before "no"
     panel.c.event_generate("<Button-1>", x=(x1 + x2) // 2, y=(y1 + y2) // 2)

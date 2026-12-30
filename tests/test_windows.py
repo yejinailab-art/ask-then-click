@@ -63,6 +63,17 @@ def test_it_reads_the_window(practice):
     assert view.picture is None or view.picture.startswith(b"\x89PNG")
 
 
+@pytest.mark.skipif(hasattr(win.ctypes.windll.ntdll, "wine_get_version"), reason="Wine can not do these two yet")
+def test_real_windows_reads_the_whole_tree_and_takes_the_picture(practice):
+    desk, _ = practice
+    hwnd = win.GetForegroundWindow()
+    reader = desk._reader()
+    reader._child_windows = lambda *a: pytest.fail("the tree came back empty")
+    marks, partial = reader.marks(hwnd, desk.look().box)
+    assert not partial and {"보내기", "모두 지우기"} <= {m.name for m in marks}
+    assert desk.look().picture, "the window could not be pictured"
+
+
 def test_it_types_and_sends_only_after_a_yes(practice):
     desk, report = practice
     text = "네, 3시에 봬요 abc 123"
